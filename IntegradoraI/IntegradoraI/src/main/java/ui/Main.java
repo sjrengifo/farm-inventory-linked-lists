@@ -1,5 +1,6 @@
 package ui;
 
+import control.InventarioController;
 import model.*;
 
 import java.util.Scanner;

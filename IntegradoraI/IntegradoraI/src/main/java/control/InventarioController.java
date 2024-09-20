@@ -1,4 +1,6 @@
-package model;
+package control;
+
+import model.*;
 
 import java.time.LocalDate;
 
@@ -112,5 +114,4 @@ public class InventarioController {
                 return null;
         }
     }
-
 }
