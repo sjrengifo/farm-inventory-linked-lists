@@ -1,11 +1,14 @@
 package control;
 
 import model.*;
+import structures.NodeAlmacenamientoCofre;
 import structures.SimpleLinkedListCofre;
 import structures.SimpleLinkedListInventario;
 import structures.SimpleLinkedListPlantacion;
 
 import java.time.LocalDate;
+import java.util.Collections;
+import java.util.List;
 
 public class InventarioController {
 
@@ -169,6 +172,81 @@ public class InventarioController {
     public Cofre buscarCofre(int indiceCofre) {
         Cofre cofre = listaCofre.encontrarCofre(indiceCofre);
         return cofre;
+    }
+
+    public void ordenarCultivosEnCofre(int indiceCofre, int criterio) {
+        Cofre cofre = buscarCofre(indiceCofre);
+        if (cofre == null) {
+            System.out.println("Cofre no encontrado.");
+            return;
+        }
+
+        // Convertir la lista enlazada a ArrayList
+        List<Cultivo> cultivos = cofre.getListaCofre().toArrayList();
+
+        switch (criterio) {
+            case 1:
+                Collections.sort(cultivos, Comparadores.porNombre);
+                System.out.println("Cultivos ordenados por nombre.");
+                break;
+            case 2:
+                Collections.sort(cultivos, Comparadores.porTipo);
+                System.out.println("Cultivos ordenados por tipo.");
+                break;
+            case 3:
+                Collections.sort(cultivos, Comparadores.porDiasCrecimiento);
+                System.out.println("Cultivos ordenados por días de crecimiento.");
+                break;
+            case 4:
+                List<NodeAlmacenamientoCofre> nodos = cofre.getListaCofre().toNodeList();
+                Collections.sort(nodos, Comparadores.porCantidadAscendente);
+                cofre.reconstruirCultivosDesdeNodos(nodos); // Usar el nuevo método de Cofre
+                System.out.println("Cultivos ordenados por cantidad ascendente en casilla.");
+                return; // Salir del método
+            case 5:
+                List<NodeAlmacenamientoCofre> nodosDesc = cofre.getListaCofre().toNodeList();
+                Collections.sort(nodosDesc, Comparadores.porCantidadDescendente);
+                cofre.reconstruirCultivosDesdeNodos(nodosDesc); // Usar el nuevo método de Cofre
+                System.out.println("Cultivos ordenados por cantidad descendente en casilla.");
+                return; // Salir del método
+            default:
+                System.out.println("Criterio de ordenación no válido.");
+                return;
+        }
+
+        // Reconstruir la lista enlazada con el ArrayList ordenado
+        cofre.getListaCofre().reconstruirDesdeArrayList(cultivos);
+    }
+
+
+    public void mostrarCultivosEnCofre(int indiceCofre) {
+        Cofre cofre = buscarCofre(indiceCofre);
+        if (cofre == null) {
+            System.out.println("Cofre no encontrado.");
+            return;
+        }
+
+        System.out.println("Cultivos en el cofre #" + indiceCofre + ":");
+        cofre.mostrarCultivosInventario();
+    }
+
+    public void buscarCultivoEnCofre(int indiceCofre, String nombreCultivo) {
+        Cofre cofre = buscarCofre(indiceCofre);
+        if (cofre == null) {
+            System.out.println("Cofre no encontrado.");
+            return;
+        }
+
+        // Asegurar que la lista esté ordenada antes de realizar la búsqueda binaria
+        cofre.ordenarCultivosPorNombre();
+
+        // Realizar búsqueda binaria
+        int indice = cofre.buscarCultivoPorNombre(nombreCultivo);
+        if (indice != -1) {
+            System.out.println("Cultivo encontrado en el cofre #" + indiceCofre + " en la posición: " + indice);
+        } else {
+            System.out.println("Cultivo no encontrado en el cofre #" + indiceCofre);
+        }
     }
 
 }
