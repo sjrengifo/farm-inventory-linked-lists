@@ -1,2 +1,4 @@
-package model;public class Comparadores {
+package model;
+
+public class Comparadores {
 }
