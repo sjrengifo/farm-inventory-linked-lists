@@ -65,8 +65,8 @@ public class Main {
     }
 
     private static void mostrarMenu() {
-        System.out.println("Fecha actual");
-        System.out.println("Estación actual");
+        System.out.println("Fecha actual: " + inventarioController.getFechaActual());
+        System.out.println("Estación actual: " + inventarioController.getEstacionActual());
         System.out.println("---- | CREAR OBJETOS | ----");
         System.out.println("1. Crear cultivo en inventario");
         System.out.println("2. Crear un nuevo cofre");

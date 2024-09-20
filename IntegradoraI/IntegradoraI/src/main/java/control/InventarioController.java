@@ -1,6 +1,9 @@
 package control;
 
 import model.*;
+import structures.SimpleLinkedListCofre;
+import structures.SimpleLinkedListInventario;
+import structures.SimpleLinkedListPlantacion;
 
 import java.time.LocalDate;
 
@@ -8,10 +11,16 @@ public class InventarioController {
 
     private String estacionActual;
     private LocalDate fechaActual;
+    private SimpleLinkedListInventario listaInventario;
+    private SimpleLinkedListCofre listaCofre;
+    private SimpleLinkedListPlantacion listaPlantacion;
 
     public InventarioController() {
         this.fechaActual = LocalDate.now();
         this.estacionActual = determianarEstacion();
+        this.listaInventario = new SimpleLinkedListInventario();
+        this.listaCofre = new SimpleLinkedListCofre();
+        this.listaPlantacion = new SimpleLinkedListPlantacion();
     }
 
     public LocalDate getFechaActual() {
@@ -114,4 +123,52 @@ public class InventarioController {
                 return null;
         }
     }
+
+    public void crearCofre(String tipo) {
+        Cofre newCofre = new Cofre(tipo);
+        listaCofre.add(newCofre);
+    }
+
+    public void moverCultivoACofre(String nombreCultivo, int indiceCofre) {
+        Cultivo cultivo = buscarCultivo(nombreCultivo);
+        if (cultivo == null) {
+            System.out.println("El cultivo no existe en el inventario.");
+        }
+        Cofre cofre = buscarCofre(indiceCofre);
+        if (cofre == null) {
+            System.out.println("El cofre no existe.");
+        }
+        if (!cofreMismoTipoQueCultivo(cultivo, cofre)) {
+            System.out.println("El tipo de cofre no corresponde al del cultivo.");
+        }
+
+        cofre.agregarCultivo(cultivo);
+        System.out.println("Cultivo " + nombreCultivo + " movido al cofre #" + indiceCofre);
+        eliminarCultivoInventario(nombreCultivo);
+    }
+
+    public boolean cofreMismoTipoQueCultivo(Cultivo cultivo, Cofre cofre) {
+        String tipoCultivo = cultivo.getTipo();
+        String tipoCofre = cofre.getTipo();
+        if (tipoCultivo.equals(tipoCofre) || tipoCofre.equals("Todos los tipos")) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public Cultivo buscarCultivo(String nombre) {
+        Cultivo cultivo = listaInventario.encontrarCultivo(nombre);
+        return cultivo;
+    }
+
+    public void eliminarCultivoInventario(String nombre) {
+        listaInventario.eliminarNodo(nombre);
+    }
+
+    public Cofre buscarCofre(int indiceCofre) {
+        Cofre cofre = listaCofre.encontrarCofre(indiceCofre);
+        return cofre;
+    }
+
 }
