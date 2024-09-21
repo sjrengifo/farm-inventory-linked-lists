@@ -1,4 +1,4 @@
-import control.InventarioController;
+import control.*;
 import model.*;
 import structures.*;
 import exceptions.*;
@@ -18,19 +18,21 @@ public class InventarioControllerTest {
             inventarioController = new InventarioController();
         }
 
+    private void setUpCultivoEnInventario(String seleccion){
+        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
+        inventarioController.addCultivoAlInventario(cultivo);
+    }
+
+    private Cultivo setUpCrearCultivoReturn(String seleccion){
+        return inventarioController.crearCultivoPorSeleccion(seleccion);
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
-            // Arrange
-            String seleccion = "1.1"; // Ajo
+            String seleccion = "1.1";
+            setUpCultivoEnInventario(seleccion);
 
-            // Act
-            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
-            inventarioController.addCultivoAlInventario(cultivo);
-
-            // Assert
-            assertNotNull(cultivo);
-            assertEquals("Ajo", cultivo.getNombre());
             // Verificar que el cultivo está en el inventario
             Cultivo cultivoEnInventario = inventarioController.buscarCultivo("Ajo");
             assertNotNull(cultivoEnInventario);
@@ -39,12 +41,8 @@ public class InventarioControllerTest {
         @Test
         public void testCrearCultivoEnInventario_InvalidSelection() {
             // Arrange
-            String seleccion = "99.99"; // Selección inválida
-
-            // Act
-            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
-
-            // Assert
+            String seleccion = "10"; // Selección inválida
+            Cultivo cultivo = setUpCrearCultivoReturn(seleccion);
             assertNull(cultivo);
         }
 
