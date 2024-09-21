@@ -44,6 +44,26 @@ public class InventarioControllerTest {
         inventarioController.moverCultivoACofre(cultivoNombre, 0);
     }
 
+    private Exception setUpMoverCultivoACofreNoCreado(String seleccionCultivo) throws CofreNotFoundException, CultivoNotFoundException, CofreIncompatibleException {
+        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
+        inventarioController.addCultivoAlInventario(cultivo);
+
+        Exception exception = assertThrows(CofreNotFoundException.class, () -> {
+            inventarioController.moverCultivoACofre("Ajo", 99);
+        });
+        return exception;
+    }
+
+    public void setUpRetirarCultivoDeCofreValid(String seleccionCultivo) throws CofreNotFoundException, CultivoNotFoundException, CofreIncompatibleException {
+        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
+        inventarioController.addCultivoAlInventario(cultivo);
+        int seleccionCofre = 1;
+        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
+        inventarioController.crearCofre(tipoCofre);
+        inventarioController.moverCultivoACofre("Ajo", 0);
+        inventarioController.retirarCultivoDeCofre(0, "Ajo");
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -111,36 +131,23 @@ public class InventarioControllerTest {
 
         @Test
         public void testMoverCultivoACofre_CofreNotFound() throws Exception {
-            // Arrange
-            // Crear un cultivo y añadirlo al inventario
-            String seleccionCultivo = "1.1"; // Ajo
-            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
-            inventarioController.addCultivoAlInventario(cultivo);
-
-            // Act & Assert
-            Exception exception = assertThrows(CofreNotFoundException.class, () -> {
-                inventarioController.moverCultivoACofre("Ajo", 99); // Índice de cofre inválido
-            });
-
+            String seleccionCultivo = "1.1";
+           Exception exception = setUpMoverCultivoACofreNoCreado(seleccionCultivo);
             assertEquals("El cofre no existe.", exception.getMessage());
         }
 
         @Test
         public void testMoverCultivoACofre_CofreIncompatible() throws Exception {
-            // Arrange
-            // Crear un cultivo y añadirlo al inventario
-            String seleccionCultivo = "1.1"; // Ajo (Primavera)
+            String seleccionCultivo = "1.1";
             Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
             inventarioController.addCultivoAlInventario(cultivo);
 
-            // Crear un cofre de tipo diferente
-            int seleccionCofre = 2; // Cofre para Verano
+            int seleccionCofre = 2;
             String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
             inventarioController.crearCofre(tipoCofre);
 
-            // Act & Assert
             Exception exception = assertThrows(CofreIncompatibleException.class, () -> {
-                inventarioController.moverCultivoACofre("Ajo", 0); // Intentar mover al cofre 0 (Verano)
+                inventarioController.moverCultivoACofre("Ajo", 0);
             });
 
             assertEquals("El tipo de cofre no corresponde al del cultivo.", exception.getMessage());
@@ -149,23 +156,8 @@ public class InventarioControllerTest {
         // Tests para "4. Retirar cultivo de un cofre"
         @Test
         public void testRetirarCultivoDeCofre_Valid() throws Exception {
-            // Arrange
-            // Crear un cultivo y añadirlo al inventario
-            String seleccionCultivo = "1.1"; // Ajo
-            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
-            inventarioController.addCultivoAlInventario(cultivo);
+            setUpRetirarCultivoDeCofreValid("1.1");
 
-            // Crear un cofre compatible y mover el cultivo al cofre
-            int seleccionCofre = 1; // Cofre para Primavera
-            String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
-            inventarioController.crearCofre(tipoCofre);
-            inventarioController.moverCultivoACofre("Ajo", 0);
-
-            // Act
-            inventarioController.retirarCultivoDeCofre(0, "Ajo");
-
-            // Assert
-            // Verificar que el cultivo está de vuelta en el inventario
             Cultivo cultivoEnInventario = inventarioController.buscarCultivo("Ajo");
             assertNotNull(cultivoEnInventario);
             assertEquals("Ajo", cultivoEnInventario.getNombre());
@@ -179,15 +171,11 @@ public class InventarioControllerTest {
 
         @Test
         public void testRetirarCultivoDeCofre_CultivoNotFound() throws Exception {
-            // Arrange
-            // Crear un cofre
-            int seleccionCofre = 1; // Cofre para Primavera
+            int seleccionCofre = 1;
             String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
             inventarioController.crearCofre(tipoCofre);
-
-            // Act & Assert
             Exception exception = assertThrows(CultivoNotFoundException.class, () -> {
-                inventarioController.retirarCultivoDeCofre(0, "Ajo"); // Cultivo no está en el cofre
+                inventarioController.retirarCultivoDeCofre(0, "Ajo");
             });
 
             assertEquals("El cultivo no se encontró en el cofre.", exception.getMessage());
