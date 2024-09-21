@@ -2,6 +2,8 @@ package control;
 
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import exceptions.CofreNotFoundException;
+import exceptions.CultivoNotFoundException;
 import model.*;
 import structures.*;
 
@@ -390,6 +392,34 @@ public class InventarioController {
         if (!listJson.exists()) {
             listJson.createNewFile();
         }
+    }
+
+    public void retirarCultivoDeCofre(int indiceCofre, String nombreCultivo) throws CofreNotFoundException, CultivoNotFoundException {
+        Cofre cofre = buscarCofre(indiceCofre);
+        if (cofre == null) {
+            throw new CofreNotFoundException("El cofre no existe.");
+        }
+
+        // Buscar el cultivo en el cofre
+        NodeAlmacenamientoCofre nodoCultivo = cofre.getListaCofre().cultivoMismoTipoEnCasilla(nombreCultivo);
+        if (nodoCultivo == null) {
+            throw new CultivoNotFoundException("El cultivo no se encontró en el cofre.");
+        }
+
+        // Verificar la cantidad de cultivos en la casilla
+        if (nodoCultivo.getCantidadCultivo() > 1) {
+            // Reducir la cantidad si hay más de uno
+            nodoCultivo.setCantidadCultivo(nodoCultivo.getCantidadCultivo() - 1);
+            System.out.println("Uno de los cultivos " + nombreCultivo + " retirado del cofre #" + indiceCofre);
+        } else {
+            // Si solo queda uno, eliminar el nodo de la lista
+            cofre.getListaCofre().eliminarNodo(nombreCultivo);
+            System.out.println("Cultivo " + nombreCultivo + " retirado del cofre #" + indiceCofre);
+        }
+
+        // Devolver el cultivo al inventario
+        Cultivo cultivo = nodoCultivo.getCultivo();
+        addCultivoAlInventario(cultivo);
     }
 
 }
