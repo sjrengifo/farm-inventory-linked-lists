@@ -1,18 +1,19 @@
 package control;
 
+import exceptions.*;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
-import exceptions.CofreNotFoundException;
-import exceptions.CultivoNotFoundException;
-import model.*;
 import structures.*;
+import model.*;
 
+import java.io.BufferedWriter;
+import java.io.File;
 import java.io.*;
 import java.lang.reflect.Type;
-import java.time.LocalDate;
+import java.util.*;
+
+import java.time.*;
 import java.time.temporal.ChronoUnit;
-import java.util.Collections;
-import java.util.List;
 
 public class InventarioController {
 
@@ -112,9 +113,11 @@ public class InventarioController {
     }
 
     public void addCultivoAlInventario(Cultivo cultivo) {
+        listaInventario.add(cultivo);
     }
 
     public void mostrarCultivosInventario() {
+        listaInventario.mostrarCultivos();
     }
 
     public String getTipoCofrePorSeleccion(int seleccion) {
@@ -141,23 +144,24 @@ public class InventarioController {
         listaCofre.add(newCofre);
     }
 
-    public void moverCultivoACofre(String nombreCultivo, int indiceCofre) {
+    public void moverCultivoACofre(String nombreCultivo, int indiceCofre) throws CultivoNotFoundException, CofreNotFoundException, CofreIncompatibleException {
         Cultivo cultivo = buscarCultivo(nombreCultivo);
         if (cultivo == null) {
-            System.out.println("El cultivo no existe en el inventario.");
+            throw new CultivoNotFoundException("El cultivo no existe en el inventario.");
         }
         Cofre cofre = buscarCofre(indiceCofre);
         if (cofre == null) {
-            System.out.println("El cofre no existe.");
+            throw new CofreNotFoundException("El cofre no existe.");
         }
         if (!cofreMismoTipoQueCultivo(cultivo, cofre)) {
-            System.out.println("El tipo de cofre no corresponde al del cultivo.");
+            throw new CofreIncompatibleException("El tipo de cofre no corresponde al del cultivo."); // Asegúrate de lanzar esta excepción aquí
         }
 
         cofre.agregarCultivo(cultivo);
         System.out.println("Cultivo " + nombreCultivo + " movido al cofre #" + indiceCofre);
         eliminarCultivoInventario(nombreCultivo);
     }
+
 
     public boolean cofreMismoTipoQueCultivo(Cultivo cultivo, Cofre cofre) {
         String tipoCultivo = cultivo.getTipo();

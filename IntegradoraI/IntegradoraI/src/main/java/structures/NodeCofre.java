@@ -1,6 +1,6 @@
 package structures;
 
-import model.Cofre;
+import model.*;
 
 public class NodeCofre {
 

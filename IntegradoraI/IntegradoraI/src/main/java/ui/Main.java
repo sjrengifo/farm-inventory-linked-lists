@@ -1,7 +1,8 @@
 package ui;
 
-import control.InventarioController;
 import model.*;
+import control.*;
+import exceptions.*;
 
 import java.util.Scanner;
 
@@ -153,7 +154,15 @@ public class Main {
         int indiceCofre = scanner.nextInt();
         scanner.nextLine();
 
-        inventarioController.moverCultivoACofre(nombreCultivo, indiceCofre);
+        try {
+            inventarioController.moverCultivoACofre(nombreCultivo, indiceCofre);
+        } catch (CultivoNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (CofreNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (CofreIncompatibleException e) {  // Captura la excepción aquí
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
 
@@ -236,6 +245,15 @@ public class Main {
 
         System.out.print("Ingrese el nombre del cultivo a retirar: ");
         String nombreCultivo = scanner.nextLine();
+
+        try {
+            inventarioController.retirarCultivoDeCofre(indiceCofre, nombreCultivo);
+            System.out.println("Cultivo retirado del cofre y devuelto al inventario con éxito.");
+        } catch (CofreNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        } catch (CultivoNotFoundException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
 }

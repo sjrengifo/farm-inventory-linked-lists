@@ -1,9 +1,7 @@
 package structures;
 
-import model.Cultivo;
-
-import java.util.ArrayList;
-import java.util.List;
+import model.*;
+import java.util.*;
 
 public class SimpleLinkedListAlmacenamientoCofre {
     private NodeAlmacenamientoCofre first;

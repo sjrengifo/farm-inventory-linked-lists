@@ -46,6 +46,7 @@ public class Cofre {
         listaCofre.reconstruirDesdeArrayList(cultivos);
     }
 
+
     public int buscarCultivoPorNombre(String nombreCultivo) {
         List<Cultivo> cultivos = listaCofre.toArrayList(); // Convertir la lista enlazada a ArrayList (ya debería estar ordenada)
 
@@ -73,4 +74,5 @@ public class Cofre {
 
         return found;
     }
+
 }

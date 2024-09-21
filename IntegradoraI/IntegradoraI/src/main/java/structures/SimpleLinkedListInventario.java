@@ -1,6 +1,6 @@
 package structures;
 
-import model.Cultivo;
+import model.*;
 
 public class SimpleLinkedListInventario {
     private NodeCultivo first;

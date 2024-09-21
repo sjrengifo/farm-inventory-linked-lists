@@ -1,6 +1,6 @@
 package structures;
 
-import model.Cultivo;
+import model.*;
 
 import java.time.LocalDate;
 

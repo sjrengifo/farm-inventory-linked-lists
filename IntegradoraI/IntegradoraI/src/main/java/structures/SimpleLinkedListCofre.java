@@ -1,6 +1,6 @@
 package structures;
 
-import model.Cofre;
+import model.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,7 +21,6 @@ public class SimpleLinkedListCofre {
             newNode.setSize(this.size);
             newNode.setNext(tempNode);
             this.size++;
-            // tempNode.setSize(newNode.getSize()+1);
             first = newNode;
         }
 
@@ -58,18 +57,6 @@ public class SimpleLinkedListCofre {
         }
         return null;
     }
-
-    /*
-    public List<Cofre> toArrayList() {
-        List<Cofre> list = new ArrayList<>();
-        NodeCofre current = first;
-        while (current != null) {
-            list.add(current.getCofre());
-            current = current.getNext();
-        }
-        return list;
-    }
-     */
 
     public List<Cofre> toArrayList() {
         List<Cofre> list = new ArrayList<>();
