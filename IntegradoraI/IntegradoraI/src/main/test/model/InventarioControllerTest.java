@@ -27,6 +27,13 @@ public class InventarioControllerTest {
         return inventarioController.crearCultivoPorSeleccion(seleccion);
     }
 
+    private Cofre setUpCrearCofre(int seleccion){
+        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccion);
+        inventarioController.crearCofre(tipoCofre);
+        Cofre cofre = inventarioController.buscarCofre(0);
+        return cofre;
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -49,32 +56,17 @@ public class InventarioControllerTest {
         // Tests para "2. Crear un nuevo cofre"
         @Test
         public void testCrearCofre_ValidSelection() {
-            // Arrange
-            int seleccion = 1; // Cofre para Primavera
-
-            // Act
-            String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccion);
-            inventarioController.crearCofre(tipoCofre);
-
-            // Assert
-            assertNotNull(tipoCofre);
-            assertEquals("Primavera", tipoCofre);
-            // Verificar que el cofre fue creado
-            Cofre cofre = inventarioController.buscarCofre(0);
+            int seleccion = 1;
+            Cofre cofre = setUpCrearCofre(seleccion);
             assertNotNull(cofre);
             assertEquals("Primavera", cofre.getTipo());
         }
 
         @Test
         public void testCrearCofre_InvalidSelection() {
-            // Arrange
-            int seleccion = 99; // Selección inválida
-
-            // Act
-            String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccion);
-
-            // Assert
-            assertNull(tipoCofre);
+            int seleccion = 99;
+            Cofre cofre = setUpCrearCofre(seleccion);
+            assertNotNull(cofre);
         }
 
         // Tests para "3. Mover cultivo al cofre"

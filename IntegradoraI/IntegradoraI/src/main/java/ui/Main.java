@@ -139,7 +139,7 @@ public class Main {
         scanner.nextLine();
 
         String tipo = inventarioController.getTipoCofrePorSeleccion(seleccion);
-        if (tipo != null) {
+        if (!tipo.equals(null)) {
             inventarioController.crearCofre(tipo);
             System.out.println("Cofre creado para cultivos de tipo: " + tipo);
         } else {

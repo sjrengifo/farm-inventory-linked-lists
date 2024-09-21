@@ -75,4 +75,11 @@ public class Cofre {
         return found;
     }
 
+    @Override
+    public String toString() {
+        return "Cofre{" +
+                "tipo='" + tipo + '\'' +
+                ", listaCofre=" + listaCofre +
+                '}';
+    }
 }
