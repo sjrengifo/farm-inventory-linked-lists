@@ -1,12 +1,14 @@
 package control;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import model.*;
-import structures.NodeAlmacenamientoCofre;
-import structures.SimpleLinkedListCofre;
-import structures.SimpleLinkedListInventario;
-import structures.SimpleLinkedListPlantacion;
+import structures.*;
 
+import java.io.*;
+import java.lang.reflect.Type;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 
@@ -17,6 +19,8 @@ public class InventarioController {
     private SimpleLinkedListInventario listaInventario;
     private SimpleLinkedListCofre listaCofre;
     private SimpleLinkedListPlantacion listaPlantacion;
+    private File data;
+    private File listJson;
 
     public InventarioController() {
         this.fechaActual = LocalDate.now();
@@ -24,6 +28,9 @@ public class InventarioController {
         this.listaInventario = new SimpleLinkedListInventario();
         this.listaCofre = new SimpleLinkedListCofre();
         this.listaPlantacion = new SimpleLinkedListPlantacion();
+        File projectDir = new File(System.getProperty("user.dir"));
+        this.data = new File(projectDir + "/src/main/data");
+        this.listJson = new File(data.getAbsolutePath() + "/cofres.json");
     }
 
     public LocalDate getFechaActual() {
@@ -246,6 +253,142 @@ public class InventarioController {
             System.out.println("Cultivo encontrado en el cofre #" + indiceCofre + " en la posición: " + indice);
         } else {
             System.out.println("Cultivo no encontrado en el cofre #" + indiceCofre);
+        }
+    }
+
+    public void plantarCultivo(String nombreCultivo){
+        Cultivo cultivo = buscarCultivo(nombreCultivo);
+        if (cultivo == null) {
+            System.out.println("El cultivo no existe en el inventario.");
+        }
+        boolean cultivoMismaEstacionActual = cultivoMismaEstacionActual(cultivo);
+        if (cultivoMismaEstacionActual) {
+            listaPlantacion.add(cultivo);
+            NodePlantacion nodoPlantacion = listaPlantacion.encontrarNodo(nombreCultivo);
+            nodoPlantacion.setFechaPlantacion(fechaActual);
+            System.out.println("Cultivo " + nombreCultivo + " plantado exitosamente");
+            eliminarCultivoInventario(nombreCultivo);
+        } else {
+            System.out.println("El cultivo no existe en el inventario o la estacion actual no corresponde a la del cultivo");
+        }
+    }
+
+    public boolean cultivoMismaEstacionActual(Cultivo cultivo) {
+        String estacionCultivo = cultivo.getTipo();
+        if (estacionCultivo.equals(this.estacionActual) || estacionCultivo.equals("Multi-estacional")) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    public void mostrarCultivosPlantacion() {
+        listaPlantacion.mostrarCultivos();
+    }
+
+    public Cultivo buscarCultivoPlantacion(String nombre) {
+        Cultivo cultivo = listaPlantacion.encontrarCultivo(nombre);
+        return cultivo;
+    }
+
+    public void cosecharCultivo(String nombreCultivo) {
+        Cultivo cultivo = buscarCultivoPlantacion(nombreCultivo);
+        if (cultivo == null) {
+            System.out.println("El cultivo no existe en la plantacion.");
+        }
+
+        NodePlantacion nodoPlantacion = listaPlantacion.encontrarNodo(nombreCultivo);
+        LocalDate fechaPlantacion = nodoPlantacion.getFechaPlantacion();
+        long diasTranscurridosLong = ChronoUnit.DAYS.between(fechaPlantacion, fechaActual);
+        int diasCrecimiento = (int) diasTranscurridosLong;
+        int diasCrecimientoTotal = cultivo.getDiasCrecimiento() + diasCrecimiento;
+        cultivo.setDiasCrecimiento(diasCrecimientoTotal);
+        if (diasCrecimientoTotal >= 90) {
+            cultivo.setEstado("Marchito");
+        }
+        nodoPlantacion.setFechaPlantacion(null);
+
+        listaInventario.add(cultivo);
+        System.out.println("Cultivo " + nombreCultivo + " cosechado exitosamente");
+        System.out.println("Tiempo transcurrido en plantacion: " + diasCrecimiento + " dias.");
+        eliminarCultivoPlantacion(nombreCultivo);
+    }
+
+    public void eliminarCultivoPlantacion(String nombre) {
+        listaPlantacion.eliminarNodo(nombre);
+    }
+
+    public void save() {
+        Gson gson = new Gson();
+
+        // Convertir la lista de cofres a un ArrayList para la serialización
+        List<Cofre> cofres = listaCofre.toArrayList();
+        String dataJson = gson.toJson(cofres);
+
+        try {
+            // Inicializar los recursos
+            createResources();
+
+            // Enlazar la información con el archivo
+            FileOutputStream fos = new FileOutputStream(this.listJson);
+            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(fos));
+
+            // Escribir la información
+            writer.write(dataJson);
+            writer.flush();
+            writer.close();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void load() {
+        Gson gson = new Gson();
+
+        // Verificar si el archivo existe y no está vacío
+        if (!listJson.exists() || listJson.length() == 0) {
+            System.out.println("No hay datos previos de cofres para cargar.");
+            return;  // Salir si no hay datos para cargar
+        }
+
+        try {
+            FileInputStream fis = new FileInputStream(this.listJson);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(fis));
+
+            StringBuilder data = new StringBuilder();
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                data.append(line);
+            }
+            reader.close();
+
+            Type listType = new TypeToken<List<Cofre>>() {}.getType();
+            List<Cofre> cofres = gson.fromJson(data.toString(), listType);
+
+            // Verificar si la lista de cofres deserializada es nula
+            if (cofres == null) {
+                System.out.println("No se encontraron cofres en los datos cargados.");
+                return;
+            }
+
+            // Reconstruir la lista enlazada desde el ArrayList
+            listaCofre.reconstruirDesdeArrayList(cofres);
+
+        } catch (FileNotFoundException e) {
+            e.printStackTrace();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void createResources() throws IOException {
+        if (!data.exists()) {
+            data.mkdir();
+        }
+        if (!listJson.exists()) {
+            listJson.createNewFile();
         }
     }
 

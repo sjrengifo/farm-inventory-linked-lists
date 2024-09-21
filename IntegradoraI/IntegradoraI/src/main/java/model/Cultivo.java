@@ -1,6 +1,9 @@
 package model;
 
-public class Cultivo {
+import java.io.Serializable;
+import java.time.LocalDate;
+
+public class Cultivo implements Serializable {
     private String nombre;
     private String tipo;
     private int diasCrecimiento;
