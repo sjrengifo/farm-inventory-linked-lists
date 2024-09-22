@@ -122,6 +122,12 @@ public class InventarioControllerTest {
         }
     }
 
+    public void setUpListarCultivosPlantados(String seleccionCultivo) {
+        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
+        inventarioController.addCultivoAlInventario(cultivo);
+        inventarioController.plantarCultivo("Amaranto");
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -332,19 +338,10 @@ public class InventarioControllerTest {
     // Tests para "8. Listar cultivos plantados"
     @Test
     public void testListarCultivosPlantados() throws Exception {
-        // Arrange
-        // Crear cultivo y añadirlo al inventario
-        String seleccionCultivo = "3.2"; // Ajo
-        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
-        inventarioController.addCultivoAlInventario(cultivo);
+        String seleccionCultivo = "3.2";
+        setUpListarCultivosPlantados(seleccionCultivo);
 
-        // Plantar el cultivo
-        inventarioController.plantarCultivo("Amaranto");
-
-        // Act
         inventarioController.mostrarCultivosPlantacion();
-
-        // Assert
         // Verificar que el cultivo está en la lista de plantación
         Cultivo cultivoPlantado = inventarioController.buscarCultivoPlantacion("Amaranto");
         assertNotNull(cultivoPlantado);
@@ -353,10 +350,8 @@ public class InventarioControllerTest {
 
     @Test
     public void testListarCultivosPlantados_SinCultivos() {
-        // Act
         inventarioController.mostrarCultivosPlantacion();
 
-        // Assert
         // Verificar que la lista está vacía
         Cultivo cultivoPlantado = inventarioController.buscarCultivoPlantacion("Ajo");
         assertNull(cultivoPlantado);
