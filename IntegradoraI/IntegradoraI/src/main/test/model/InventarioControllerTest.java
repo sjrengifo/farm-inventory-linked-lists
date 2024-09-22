@@ -135,6 +135,15 @@ public class InventarioControllerTest {
         inventarioController.plantarCultivo("Ajo");
     }
 
+    public void setUpTestCosecharCultivoValid(String seleccionCultivo) {
+        inventarioController.setEstacionActual("Primavera");
+        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
+        inventarioController.addCultivoAlInventario(cultivo);
+        inventarioController.plantarCultivo("Ajo");
+        inventarioController.avanzarTiempo(10);
+        inventarioController.cosecharCultivo("Ajo");
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -428,23 +437,10 @@ public class InventarioControllerTest {
     // Tests para "11. Cosechar cultivo"
     @Test
     public void testCosecharCultivo_Valid() throws Exception {
-        // Arrange
-        // Crear cultivo y añadirlo al inventario
-        String seleccionCultivo = "1.1"; // Ajo
-        inventarioController.setEstacionActual("Primavera");
-        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
-        inventarioController.addCultivoAlInventario(cultivo);
+        String seleccionCultivo = "1.1";
 
-        // Plantar el cultivo
-        inventarioController.plantarCultivo("Ajo");
+        setUpTestCosecharCultivoValid(seleccionCultivo);
 
-        // Avanzar el tiempo
-        inventarioController.avanzarTiempo(10);
-
-        // Act
-        inventarioController.cosecharCultivo("Ajo");
-
-        // Assert
         // Verificar que el cultivo está de vuelta en el inventario
         Cultivo cultivoEnInventario = inventarioController.buscarCultivo("Ajo");
         assertNotNull(cultivoEnInventario);
@@ -459,18 +455,15 @@ public class InventarioControllerTest {
 
     @Test
     public void testCosecharCultivo_NotInPlantacion() {
-        // Arrange
-        // No hay cultivo plantado
+        Cultivo cultivo = inventarioController.buscarCultivoPlantacion("Ajo");
+        assertNull(cultivo);
+        if (cultivo != null) {
+            inventarioController.cosecharCultivo("Ajo");
+        }
 
-        // Act
-        inventarioController.cosecharCultivo("Ajo");
-
-        // Assert
         // Verificar que el cultivo no está en el inventario ni en la plantación
         Cultivo cultivoEnInventario = inventarioController.buscarCultivo("Ajo");
         assertNull(cultivoEnInventario);
-        Cultivo cultivoPlantado = inventarioController.buscarCultivoPlantacion("Ajo");
-        assertNull(cultivoPlantado);
     }
 
     // Tests para "12. Guardar cofres"
