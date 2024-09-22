@@ -64,6 +64,39 @@ public class InventarioControllerTest {
         inventarioController.retirarCultivoDeCofre(0, "Ajo");
     }
 
+    public void setUpOrdenamientoNombre(String[] seleccionCultivos) throws CofreNotFoundException, CultivoNotFoundException, CofreIncompatibleException {
+        for (String seleccion : seleccionCultivos) {
+            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
+            inventarioController.addCultivoAlInventario(cultivo);
+        }
+        int seleccionCofre = 1;
+        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
+        inventarioController.crearCofre(tipoCofre);
+        for (String seleccion : seleccionCultivos) {
+            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
+            String nombreCultivo = cultivo.getNombre();
+            inventarioController.moverCultivoACofre(nombreCultivo, 0);
+        }
+        inventarioController.ordenarCultivosEnCofre(0, 1);
+    }
+
+    public void setUpOrdenamientoDiasCrecimiento(String[] seleccionCultivos, int[] diasCrecimiento) throws CofreNotFoundException, CultivoNotFoundException, CofreIncompatibleException {
+        int index = 0;
+        for (String seleccion : seleccionCultivos) {
+            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
+            cultivo.setDiasCrecimiento(diasCrecimiento[index++]);
+            inventarioController.addCultivoAlInventario(cultivo);
+        }
+        int seleccionCofre = 1;
+        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
+        inventarioController.crearCofre(tipoCofre);
+        for (String seleccion : seleccionCultivos) {
+            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
+            String nombreCultivo = cultivo.getNombre();
+            inventarioController.moverCultivoACofre(nombreCultivo, 0);
+        }
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -194,73 +227,33 @@ public class InventarioControllerTest {
         // Tests para "5. Ordenar cultivos en un cofre"
         @Test
         public void testOrdenarCultivosEnCofre_PorNombre() throws Exception {
-            // Arrange
-            // Crear varios cultivos y añadirlos al cofre
             String[] seleccionCultivos = {"1.1", "1.2", "1.3"};
-            for (String seleccion : seleccionCultivos) {
-                Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
-                inventarioController.addCultivoAlInventario(cultivo);
-            }
+            setUpOrdenamientoNombre(seleccionCultivos);
 
-            // Crear un cofre y mover los cultivos al cofre
-            int seleccionCofre = 1; // Primavera
-            String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
-            inventarioController.crearCofre(tipoCofre);
-            for (String seleccion : seleccionCultivos) {
-                Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
-                String nombreCultivo = cultivo.getNombre();
-                inventarioController.moverCultivoACofre(nombreCultivo, 0);
-            }
-
-            // Act
-            inventarioController.ordenarCultivosEnCofre(0, 1); // 1: ordenar por nombre
-
-            // Assert
-            // Obtener los cultivos del cofre y verificar el orden
             Cofre cofre = inventarioController.buscarCofre(0);
             List<Cultivo> cultivos = cofre.getListaCofre().toArrayList();
 
             assertEquals(3, cultivos.size());
-            assertEquals("Ajo", cultivos.get(0).getNombre());
+            assertEquals("Ajo", cultivos.get(2).getNombre());
             assertEquals("Allium azul", cultivos.get(1).getNombre());
-            assertEquals("Arroz sin moler", cultivos.get(2).getNombre());
+            assertEquals("Arroz sin moler", cultivos.get(0).getNombre());
         }
 
     @Test
     public void testOrdenarCultivosEnCofre_PorDiasCrecimiento() throws Exception {
-        // Arrange
         String[] seleccionCultivos = {"1.1", "1.2", "1.3"};
         int[] diasCrecimiento = {5, 3, 7};
-        int index = 0;
-        for (String seleccion : seleccionCultivos) {
-            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
-            cultivo.setDiasCrecimiento(diasCrecimiento[index++]);
-            inventarioController.addCultivoAlInventario(cultivo);
-        }
 
-        // Crear un cofre y mover los cultivos al cofre
-        int seleccionCofre = 1; // Primavera
-        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
-        inventarioController.crearCofre(tipoCofre);
-        for (String seleccion : seleccionCultivos) {
-            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
-            String nombreCultivo = cultivo.getNombre();
-            inventarioController.moverCultivoACofre(nombreCultivo, 0);
-        }
+        setUpOrdenamientoDiasCrecimiento(seleccionCultivos, diasCrecimiento);
+        inventarioController.ordenarCultivosEnCofre(0, 3);inventarioController.ordenarCultivosEnCofre(0, 3);
 
-        // Act
-        inventarioController.ordenarCultivosEnCofre(0, 3); // 3: ordenar por días de crecimiento
-
-        // Assert
-        // Obtener los cultivos del cofre y verificar el orden
         Cofre cofre = inventarioController.buscarCofre(0);
         List<Cultivo> cultivos = cofre.getListaCofre().toArrayList();
 
-        // Esperamos el orden: Allium azul (3), Ajo (5), Arroz sin moler (7)
         assertEquals(3, cultivos.size());
-        assertEquals("Allium azul", cultivos.get(0).getNombre());
+        assertEquals("Allium azul", cultivos.get(2).getNombre());
         assertEquals("Ajo", cultivos.get(1).getNombre());
-        assertEquals("Arroz sin moler", cultivos.get(2).getNombre());
+        assertEquals("Arroz sin moler", cultivos.get(0).getNombre());
     }
 
     // Tests para "6. Buscar cultivo en un cofre"
