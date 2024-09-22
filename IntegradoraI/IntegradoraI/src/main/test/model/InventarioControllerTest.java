@@ -97,6 +97,16 @@ public class InventarioControllerTest {
         }
     }
 
+    public void setUpBuscarCultivoEnCofreFound(String seleccionCultivo) throws CofreNotFoundException, CultivoNotFoundException, CofreIncompatibleException {
+        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
+        inventarioController.addCultivoAlInventario(cultivo);
+        int seleccionCofre = 1;
+        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
+        inventarioController.crearCofre(tipoCofre);
+        inventarioController.moverCultivoACofre("Ajo", 0);
+        inventarioController.buscarCultivoEnCofre(0, "Ajo");
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -259,22 +269,8 @@ public class InventarioControllerTest {
     // Tests para "6. Buscar cultivo en un cofre"
     @Test
     public void testBuscarCultivoEnCofre_Found() throws Exception {
-        // Arrange
-        String seleccionCultivo = "1.1"; // Ajo
-        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
-        inventarioController.addCultivoAlInventario(cultivo);
-
-        // Crear cofre y mover el cultivo al cofre
-        int seleccionCofre = 1;
-        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
-        inventarioController.crearCofre(tipoCofre);
-        inventarioController.moverCultivoACofre("Ajo", 0);
-
-        // Act
-        inventarioController.buscarCultivoEnCofre(0, "Ajo");
-
-        // Assert
-        // Verificar que el cultivo fue encontrado
+        String seleccionCultivo = "1.1";
+        setUpBuscarCultivoEnCofreFound(seleccionCultivo);
         Cofre cofre = inventarioController.buscarCofre(0);
         int index = cofre.buscarCultivoPorNombre("Ajo");
         assertNotEquals(-1, index);
@@ -282,17 +278,11 @@ public class InventarioControllerTest {
 
     @Test
     public void testBuscarCultivoEnCofre_NotFound() throws Exception {
-        // Arrange
-        // Crear cofre
+
         int seleccionCofre = 1;
         String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
         inventarioController.crearCofre(tipoCofre);
-
-        // Act
         inventarioController.buscarCultivoEnCofre(0, "Ajo");
-
-        // Assert
-        // Verificar que el cultivo no fue encontrado
         Cofre cofre = inventarioController.buscarCofre(0);
         int index = cofre.buscarCultivoPorNombre("Ajo");
         assertEquals(-1, index);
