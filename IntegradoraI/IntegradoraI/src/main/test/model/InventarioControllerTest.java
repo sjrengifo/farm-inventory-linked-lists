@@ -144,6 +144,15 @@ public class InventarioControllerTest {
         inventarioController.cosecharCultivo("Ajo");
     }
 
+    public void setUpTestGuardarCofres(int seleccionCofre) {
+        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
+        inventarioController.crearCofre(tipoCofre);
+    }
+
+    public void setUpAvanzarTiempo(int diasAvanzar) {
+        inventarioController.avanzarTiempo(diasAvanzar);
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -469,54 +478,34 @@ public class InventarioControllerTest {
     // Tests para "12. Guardar cofres"
     @Test
     public void testGuardarCofres() {
-        // Arrange
-        // Crear un cofre
-        int seleccionCofre = 1; // Primavera
-        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
-        inventarioController.crearCofre(tipoCofre);
+        int seleccionCofre = 1;
+        setUpTestGuardarCofres(seleccionCofre);
 
-        // Act
         inventarioController.save();
-
-        // Assert
-        // No se lanza excepción, prueba exitosa
     }
 
     @Test
     public void testGuardarCofres_SinCofres() {
-        // Arrange
         // No hay cofres creados
-
-        // Act
         inventarioController.save();
-
-        // Assert
         // Maneja correctamente la ausencia de cofres
     }
 
     // Tests para "13. Avanzar tiempo"
     @Test
     public void testAvanzarTiempo_PositiveDays() {
-        // Arrange
         LocalDate fechaInicial = inventarioController.getFechaActual();
+        setUpAvanzarTiempo(10);
 
-        // Act
-        inventarioController.avanzarTiempo(10);
-
-        // Assert
         LocalDate fechaFinal = inventarioController.getFechaActual();
         assertEquals(fechaInicial.plusDays(10), fechaFinal);
     }
 
     @Test
     public void testAvanzarTiempo_NegativeDays() {
-        // Arrange
         LocalDate fechaInicial = inventarioController.getFechaActual();
+        setUpAvanzarTiempo(-5);
 
-        // Act
-        inventarioController.avanzarTiempo(-5);
-
-        // Assert
         LocalDate fechaFinal = inventarioController.getFechaActual();
         assertEquals(fechaInicial.minusDays(5), fechaFinal);
     }
