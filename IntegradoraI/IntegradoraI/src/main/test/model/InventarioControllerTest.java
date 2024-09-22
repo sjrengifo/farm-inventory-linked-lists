@@ -128,6 +128,13 @@ public class InventarioControllerTest {
         inventarioController.plantarCultivo("Amaranto");
     }
 
+    public void setUpTestPlantarCultivoValid(String seleccionCultivo) {
+        inventarioController.setEstacionActual("Primavera"); // Establecer estación actual
+        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
+        inventarioController.addCultivoAlInventario(cultivo);
+        inventarioController.plantarCultivo("Ajo");
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -360,18 +367,14 @@ public class InventarioControllerTest {
     // Tests para "9. Listar cultivos en inventario"
     @Test
     public void testListarCultivosEnInventario() {
-        // Arrange
-        // Crear varios cultivos y añadirlos al inventario
         String[] seleccionCultivos = {"1.1", "1.2", "1.3"};
+
         for (String seleccion : seleccionCultivos) {
             Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
             inventarioController.addCultivoAlInventario(cultivo);
         }
 
-        // Act
         inventarioController.mostrarCultivosInventario();
-
-        // Assert
         // Verificar que los cultivos están en el inventario
         for (String seleccion : seleccionCultivos) {
             Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
@@ -383,10 +386,8 @@ public class InventarioControllerTest {
 
     @Test
     public void testListarCultivosEnInventario_Vacio() {
-        // Act
         inventarioController.mostrarCultivosInventario();
 
-        // Assert
         // Verificar que el inventario está vacío
         Cultivo cultivoEnInventario = inventarioController.buscarCultivo("Ajo");
         assertNull(cultivoEnInventario);
@@ -395,17 +396,9 @@ public class InventarioControllerTest {
     // Tests para "10. Plantar cultivo"
     @Test
     public void testPlantarCultivo_Valid() throws Exception {
-        // Arrange
-        // Crear cultivo y añadirlo al inventario
-        String seleccionCultivo = "1.1"; // Ajo
-        inventarioController.setEstacionActual("Primavera"); // Establecer estación actual
-        Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
-        inventarioController.addCultivoAlInventario(cultivo);
+        String seleccionCultivo = "1.1";
+        setUpTestPlantarCultivoValid(seleccionCultivo);
 
-        // Act
-        inventarioController.plantarCultivo("Ajo");
-
-        // Assert
         // Verificar que el cultivo ya no está en el inventario
         Cultivo cultivoEnInventario = inventarioController.buscarCultivo("Ajo");
         assertNull(cultivoEnInventario);
@@ -417,17 +410,12 @@ public class InventarioControllerTest {
 
     @Test
     public void testPlantarCultivo_InvalidSeason() {
-        // Arrange
-        // Crear cultivo y añadirlo al inventario
         String seleccionCultivo = "1.1"; // Ajo
         inventarioController.setEstacionActual("Invierno"); // Estación incompatible
         Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
         inventarioController.addCultivoAlInventario(cultivo);
-
-        // Act
         inventarioController.plantarCultivo("Ajo");
 
-        // Assert
         // Verificar que el cultivo sigue en el inventario
         Cultivo cultivoEnInventario = inventarioController.buscarCultivo("Ajo");
         assertNotNull(cultivoEnInventario);
