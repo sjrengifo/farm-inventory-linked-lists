@@ -107,6 +107,21 @@ public class InventarioControllerTest {
         inventarioController.buscarCultivoEnCofre(0, "Ajo");
     }
 
+    public void setUpListarCultivosEnCofre(String[] seleccionCultivos) throws CofreNotFoundException, CultivoNotFoundException, CofreIncompatibleException {
+        for (String seleccion : seleccionCultivos) {
+            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
+            inventarioController.addCultivoAlInventario(cultivo);
+        }
+        int seleccionCofre = 1;
+        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
+        inventarioController.crearCofre(tipoCofre);
+        for (String seleccion : seleccionCultivos) {
+            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
+            String nombreCultivo = cultivo.getNombre();
+            inventarioController.moverCultivoACofre(nombreCultivo, 0);
+        }
+    }
+
         // Tests para "1. Crear cultivo en inventario"
         @Test
         public void testCrearCultivoEnInventario_ValidSelection() {
@@ -291,27 +306,10 @@ public class InventarioControllerTest {
     // Tests para "7. Listar cultivos en un cofre"
     @Test
     public void testListarCultivosEnCofre() throws Exception {
-        // Arrange
         String[] seleccionCultivos = {"1.1", "1.2", "1.3"};
-        for (String seleccion : seleccionCultivos) {
-            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
-            inventarioController.addCultivoAlInventario(cultivo);
-        }
+        setUpListarCultivosEnCofre(seleccionCultivos);
 
-        // Crear cofre y mover los cultivos al cofre
-        int seleccionCofre = 1;
-        String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
-        inventarioController.crearCofre(tipoCofre);
-        for (String seleccion : seleccionCultivos) {
-            Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccion);
-            String nombreCultivo = cultivo.getNombre();
-            inventarioController.moverCultivoACofre(nombreCultivo, 0);
-        }
-
-        // Act
         inventarioController.mostrarCultivosEnCofre(0);
-
-        // Assert
         // Verificar que los cultivos están en el cofre
         Cofre cofre = inventarioController.buscarCofre(0);
         List<Cultivo> cultivos = cofre.getListaCofre().toArrayList();
@@ -320,16 +318,11 @@ public class InventarioControllerTest {
 
     @Test
     public void testListarCultivosEnCofre_CofreVacio() throws Exception {
-        // Arrange
-        // Crear cofre
         int seleccionCofre = 1;
         String tipoCofre = inventarioController.getTipoCofrePorSeleccion(seleccionCofre);
         inventarioController.crearCofre(tipoCofre);
 
-        // Act
         inventarioController.mostrarCultivosEnCofre(0);
-
-        // Assert
         // Verificar que el cofre está vacío
         Cofre cofre = inventarioController.buscarCofre(0);
         List<Cultivo> cultivos = cofre.getListaCofre().toArrayList();
@@ -341,21 +334,21 @@ public class InventarioControllerTest {
     public void testListarCultivosPlantados() throws Exception {
         // Arrange
         // Crear cultivo y añadirlo al inventario
-        String seleccionCultivo = "1.1"; // Ajo
+        String seleccionCultivo = "3.2"; // Ajo
         Cultivo cultivo = inventarioController.crearCultivoPorSeleccion(seleccionCultivo);
         inventarioController.addCultivoAlInventario(cultivo);
 
         // Plantar el cultivo
-        inventarioController.plantarCultivo("Ajo");
+        inventarioController.plantarCultivo("Amaranto");
 
         // Act
         inventarioController.mostrarCultivosPlantacion();
 
         // Assert
         // Verificar que el cultivo está en la lista de plantación
-        Cultivo cultivoPlantado = inventarioController.buscarCultivoPlantacion("Ajo");
+        Cultivo cultivoPlantado = inventarioController.buscarCultivoPlantacion("Amaranto");
         assertNotNull(cultivoPlantado);
-        assertEquals("Ajo", cultivoPlantado.getNombre());
+        assertEquals("Amaranto", cultivoPlantado.getNombre());
     }
 
     @Test
